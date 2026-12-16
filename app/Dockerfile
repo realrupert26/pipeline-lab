@@ -9,7 +9,7 @@ RUN apt-get update && \
       libssl3t64 \
       libzstd1 \
       openssl \
-      openssl-provider-legacy && \
+      openssl-provider-legacy \
       passwd && \
     rm -rf /var/lib/apt/lists/*
 
