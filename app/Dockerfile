@@ -10,6 +10,7 @@ RUN apt-get update && \
       libzstd1 \
       openssl \
       openssl-provider-legacy && \
+      passwd && \
     rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
