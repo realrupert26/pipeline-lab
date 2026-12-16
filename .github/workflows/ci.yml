@@ -83,3 +83,27 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
+
+  smoke:
+    needs: docker
+    runs-on: ubuntu-latest
+    steps:
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pull and run container
+        run: |
+          docker pull ghcr.io/realrupert26/pipeline-lab:sha-${{ github.sha }}
+          docker run -d --name smoke-app -p 8000:8000 \
+            ghcr.io/realrupert26/pipeline-lab:sha-${{ github.sha }}
+
+      - name: Check /health and version
+        run: |
+          curl --fail --retry 10 --retry-delay 2 --retry-all-errors http://localhost:8000/health
+          echo ""
+          curl --fail -s http://localhost:8000 | grep "${{ github.ref_name }}"
+
